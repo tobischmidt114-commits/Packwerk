@@ -81,8 +81,8 @@ button.addEventListener('click', async () => {
     // Nur das kurzlebige Google-ID-Token an Scriptable übergeben.
     // Das langlebige Firebase-Refresh-Token wird erst dort erzeugt
     // und direkt im Scriptable-Keychain gespeichert.
-    const callback = 'scriptable:///run?scriptName=' + encodeURIComponent(scriptName) +
-      '&state=' + encodeURIComponent(state) +
+    const callback = 'scriptable:///run/' + encodeURIComponent(scriptName) +
+      '?callback=1&state=' + encodeURIComponent(state) +
       '&googleIdToken=' + encodeURIComponent(googleIdToken);
 
     returnLink.href = callback;
