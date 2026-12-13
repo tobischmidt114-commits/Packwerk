@@ -1,17 +1,10 @@
-PACKWERK – Website + App
+PACKWERK – Poster v7
+1. index.html und sw.js gemeinsam ins Stammverzeichnis deines GitHub-Pages-Repositories hochladen.
+2. Seite einmal hart neu laden (Cache v8).
 
-Dateien:
-- index.html = Startseite
-- app.html = Packwerk-App
-- sw.js = Service Worker / Offline-Cache
-- impressum.html = Impressum-Entwurf (Platzhalter müssen ergänzt werden)
-- datenschutz.html = Datenschutzerklärung-Entwurf (vor Veröffentlichung prüfen)
-- kontakt.html = Kontaktseite mit E-Mail-Link
-
-Installation:
-Alle Dateien zusammen in das Stammverzeichnis deines GitHub-Pages-Repositories hochladen/ersetzen.
-Danach die Website neu laden. Falls noch eine alte Version angezeigt wird, einmal hart neu laden oder den Website-Cache im Browser leeren.
-
-WICHTIG:
-Impressum und Datenschutzerklärung sind Entwürfe. Vor Veröffentlichung müssen die markierten Angaben ergänzt und die rechtlichen Angaben von einer erziehungsberechtigten Person geprüft werden. Keine Platzhalter unverändert online lassen.
-Kontakt: Kontakt.packwerk@gmail.com
+Neu in v7 (Look wie die viralen Seil- und 3D-Seiten):
+- Login: riesige Schrift auf flachen Farbflächen, ein Anhänger hängt an einem Seil mit echter Physik.
+  Greifen, ziehen, werfen: Farbfläche und Motto wischen weg. Tastatur: Anhänger fokussieren, Enter.
+- Startseite: Vollfarbe pro Karte, Wisch-Übergang beim Kartenwechsel, farbige Nachbarkarten,
+  3D-Würfel folgt dem Mauszeiger. Handy: Wischen wechselt die Karten, Tab-Leiste unten.
+- Alle Funktionen und die gesamte Logik sind unverändert.

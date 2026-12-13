@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        request.auth.token.email == 'tobischmidt114@gmail.com';
+    }
+
+    // NEU: Prüft, ob ein Nutzer seine Freigabe über einen gültigen Code setzen darf
+    function redeemOk(uid) {
+      let code = request.resource.data.code;
+      let inv = get(/databases/$(database)/documents/invites/$(code)).data;
+      let redPath = /databases/$(database)/documents/invites/$(code)/redeemers/$(uid);
+      let old = resource == null ? {} : resource.data;
+      return !exists(redPath) && existsAfter(redPath)
+        && inv.active == true
+        && (inv.expires == 0 || inv.expires > request.time.toMillis())
+        && (inv.max == 0 || inv.uses < inv.max)
+        && request.resource.data.keys().hasOnly(['lists', 'ai', 'source', 'code', 'updated'])
+        && (request.resource.data.lists == inv.lists || request.resource.data.lists == old.get('lists', -999))
+        && (request.resource.data.ai == inv.ai || request.resource.data.ai == old.get('ai', -999));
+    }
+
+    // Nutzerprofile
+    match /profiles/{userId} {
+      allow read: if signedIn() &&
+        (request.auth.uid == userId || isAdmin());
+
+      allow create: if signedIn() &&
+        request.auth.uid == userId &&
+        request.resource.data.keys()
+          .hasOnly(['email', 'displayName', 'lastSeen']);
+
+      allow update: if isAdmin() ||
+        (signedIn() && request.auth.uid == userId &&
+        request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['email', 'displayName', 'lastSeen']));
+
+      allow delete: if isAdmin();
+    }
+
+    // Packlisten
+    match /users/{userId}/lists/{listId} {
+      allow read: if signedIn() &&
+        (request.auth.uid == userId ||
+         resource.data.shared == true || isAdmin());
+
+      allow create: if signedIn() &&
+        (request.auth.uid == userId || isAdmin());
+
+      allow update: if signedIn() &&
+        (request.auth.uid == userId ||
+         resource.data.shared == true || isAdmin());
+
+      allow delete: if signedIn() &&
+        (request.auth.uid == userId || isAdmin());
+    }
+        // Admin darf alle Listen über collectionGroup abfragen
+    match /{path=**}/lists/{listId} {
+      allow read: if isAdmin();
+    }
+
+
+    // Private Nutzerdaten
+    match /users/{userId}/{document=**} {
+      allow read, write: if signedIn() &&
+        request.auth.uid == userId;
+    }
+
+    // Aktivitätsprotokoll
+    match /activity/{activityId} {
+      allow create: if signedIn() &&
+        request.resource.data.actorUid == request.auth.uid;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Globale Einstellungen und Kategorien (inkl. settings/limits)
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // NEU: Freigabe pro Konto. Admin schreibt frei, Nutzer nur per gültigem Code.
+    match /entitlements/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid && redeemOk(uid);
+    }
+
+    // NEU: Freischalt-Codes. Lesen kann nur, wer den Code kennt. Zählen darf er einmal pro Konto.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses'])
+        && request.resource.data.uses == resource.data.uses + 1
+        && !exists(/databases/$(database)/documents/invites/$(code)/redeemers/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/invites/$(code)/redeemers/$(request.auth.uid)));
+
+      match /redeemers/{uid} {
+        allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+        allow list: if isAdmin();
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'at'])
+          && request.resource.data.uid == request.auth.uid;
+        allow delete: if isAdmin();
+      }
+    }
+
+    // NEU: KI-Zähler pro Konto und Monat. Nur eigener Zähler, nur hochzählen.
+    match /usage/{docId} {
+      allow get: if isAdmin() || (signedIn() && docId.matches(request.auth.uid + '_.*'));
+      allow list: if isAdmin();
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin() || (signedIn()
+        && docId == request.auth.uid + '_' + string(request.time.year()) + '_' + string(request.time.month())
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ai is int
+        && request.resource.data.ai >= 1
+        && (resource == null || request.resource.data.ai >= resource.data.ai));
+    }
+  }
+}

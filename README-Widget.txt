@@ -7,7 +7,7 @@ Enthalten:
 1) WEBSITE AKTUALISIEREN
 Lade scriptable-login.html in das Stammverzeichnis deines GitHub-Pages-Repositories hoch.
 Die Datei muss anschließend erreichbar sein unter:
-https://tobischmidt-commits.github.io/Packwerk/scriptable-login.html
+https://tobischmidt114-commits.github.io/Packlisten-navy_blue/scriptable-login.html
 Die bestehenden Website-Dateien bleiben unverändert.
 
 2) FIREBASE PRÜFEN

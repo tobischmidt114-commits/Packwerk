@@ -1,0 +1,13 @@
+PACKWERK FÜR SWIFT PLAYGROUNDS – START
+
+1. ZIP entpacken.
+2. Auf dem iPad Swift Playgrounds öffnen und ein neues „App“-Projekt anlegen.
+3. Vier Swift-Dateien aus Packwerk.swiftpm/Sources/Packwerk ins Projekt kopieren.
+4. Firebase, GoogleSignIn und ZIPFoundation als Swift Packages hinzufügen (siehe README).
+5. Für Cloud/KI/Google zusätzlich die iOS-Datei GoogleService-Info.plist und Firebase-Einstellungen einrichten.
+
+WICHTIG: Vorhandene Website-Daten zuerst auf der Website als ZIP exportieren und danach in
+Packwerk für iOS importieren. Safari-localStorage wird nicht automatisch übertragen.
+
+Ohne Firebase kannst du die lokalen Grundfunktionen ausprobieren. Die vollständige
+Cloud-, Google-, Admin- und KI-Funktion benötigt die Einrichtung aus der README.
