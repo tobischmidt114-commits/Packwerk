@@ -23,24 +23,25 @@
 <main>
   <div class="brand">PACKWERK</div>
   <h1>Mit Google anmelden</h1>
-  <p>Verbinde dein Packwerk-Konto mit deinem Scriptable-Widget. Die Anmeldung läuft über Firebase und Google.</p>
+  <p>Verbinde dein Packwerk-Konto mit deinem Scriptable-Widget. Die Anmeldung läuft sicher über Google und Firebase.</p>
   <button id="login">Mit Google fortfahren</button>
   <div id="status" role="status">Bitte starte die Anmeldung über das Packwerk-Widget in Scriptable.</div>
   <a id="return" href="#" hidden>Zu Scriptable zurückkehren</a>
-  <a id="website" href="https://tobischmidt114-commits.github.io/Packwerk/">Zur Packwerk-Website</a>
+  <a href="https://tobischmidt114-commits.github.io/Packwerk/">Zur Packwerk-Website</a>
 </main>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 
-const cfg = {
+const firebaseConfig = {
   apiKey: 'AIzaSyApeBl7nnTtHHwpKwyjewZx7I8cndtGC1A',
   authDomain: 'packliste-neu.firebaseapp.com',
   projectId: 'packliste-neu',
   storageBucket: 'packliste-neu.firebasestorage.app',
   messagingSenderId: '364443185699',
-  appId: '1:364443185699:web:1c3b37defcf4baed99f796'
+  appId: '1:364443185699:web:1c3b37defcf4baed99f796',
+  measurementId: 'G-FSE9Q9GBZT'
 };
 
 const params = new URLSearchParams(location.search);
@@ -49,47 +50,39 @@ const scriptName = params.get('scriptName') || 'Packwerk-Widget';
 const status = document.getElementById('status');
 const button = document.getElementById('login');
 const returnLink = document.getElementById('return');
-
 const validState = /^[a-zA-Z0-9_-]{20,100}$/.test(state);
+
 if (!validState) {
   status.textContent = 'Kein gültiger Anmeldecode vorhanden. Bitte starte das Skript „Packwerk-Widget“ direkt in Scriptable und versuche es erneut.';
   button.disabled = true;
 }
 
-const app = initializeApp(cfg);
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 button.addEventListener('click', async () => {
   if (!validState) return;
-
   button.disabled = true;
   status.textContent = 'Google-Anmeldung wird geöffnet …';
 
   try {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-
-    // Google-Anmeldung über Firebase
     const result = await signInWithPopup(auth, provider);
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    const googleIdToken = credential && credential.idToken;
+    const refreshToken = result.user.refreshToken;
 
-    if (!googleIdToken) {
-      throw new Error('Google hat kein Anmelde-Token geliefert.');
+    if (!refreshToken) {
+      throw new Error('Firebase hat kein Sitzungstoken geliefert. Bitte melde dich erneut an.');
     }
 
-    // Nur das kurzlebige Google-ID-Token an Scriptable übergeben.
-    // Das langlebige Firebase-Refresh-Token wird erst dort erzeugt
-    // und direkt im Scriptable-Keychain gespeichert.
     const callback = 'scriptable:///run/' + encodeURIComponent(scriptName) +
       '?callback=1&state=' + encodeURIComponent(state) +
-      '&googleIdToken=' + encodeURIComponent(googleIdToken);
+      '&refreshToken=' + encodeURIComponent(refreshToken);
 
     returnLink.href = callback;
     returnLink.hidden = false;
-    status.textContent = 'Google-Anmeldung erfolgreich. Tippe jetzt auf „Zu Scriptable zurückkehren“, damit die Verbindung gespeichert wird.';
+    status.textContent = 'Anmeldung erfolgreich. Tippe jetzt auf „Zu Scriptable zurückkehren“, um die Verbindung zu speichern.';
     button.textContent = 'Angemeldet';
-    button.disabled = true;
   } catch (error) {
     console.error(error);
     status.textContent = 'Anmeldung fehlgeschlagen: ' + (error?.message || String(error));
