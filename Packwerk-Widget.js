@@ -1,348 +1,206 @@
-// ==========================================
-// PACKWERK WIDGET
-// Scriptable für iPhone und iPad
-// WICHTIG: Scriptable-Skriptname: Packwerk-Widget
-// ==========================================
+// PACKWERK – Scriptable Widget
+// Dieses Script muss in Scriptable exakt "Packwerk-Widget" heißen.
 
 const API_KEY = "AIzaSyApeBl7nnTtHHwpKwyjewZx7I8cndtGC1A";
 const PROJECT_ID = "packliste-neu";
 const PACKWERK_URL = "https://tobischmidt114-commits.github.io/Packwerk/";
 const LOGIN_URL = PACKWERK_URL + "scriptable-login.html";
-
-// Muss exakt dem Namen oben in Scriptable entsprechen.
 const SCRIPT_NAME = "Packwerk-Widget";
-const SCRIPT_RUN_URL =
-  "scriptable:///run?scriptName=" + encodeURIComponent(SCRIPT_NAME);
-
+const SCRIPT_RUN_URL = "scriptable:///run/" + encodeURIComponent(SCRIPT_NAME);
 const REFRESH_KEY = "packwerk_refresh_token";
 const STATE_KEY = "packwerk_oauth_state";
 
-// ==========================================
-// HILFSFUNKTIONEN
-// ==========================================
-
 function randomState() {
-  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-";
-  let out = "";
-  for (let i = 0; i < 36; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
+  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let value = "";
+  for (let i = 0; i < 40; i++) value += chars[Math.floor(Math.random() * chars.length)];
+  return value;
 }
 
-function makeLoginUrl(state) {
-  return LOGIN_URL +
-    "?state=" + encodeURIComponent(state) +
-    "&scriptName=" + encodeURIComponent(SCRIPT_NAME);
+function showError(message) {
+  const w = new ListWidget();
+  w.backgroundColor = new Color("#101820");
+  w.addText("PACKWERK").font = Font.boldSystemFont(16);
+  w.addSpacer(8);
+  const t = w.addText("Verbindung fehlgeschlagen\n" + message);
+  t.font = Font.systemFont(12);
+  t.textColor = new Color("#FF7777");
+  w.url = SCRIPT_RUN_URL;
+  return w;
 }
-
-// ==========================================
-// INTERNETANFRAGEN
-// ==========================================
-
-async function request(url, method = "GET", body = null, headers = {}) {
-  const req = new Request(url);
-  req.method = method;
-  req.headers = { ...headers };
-
-  if (body !== null) {
-    req.body = body;
-    if (!req.headers["Content-Type"]) {
-      req.headers["Content-Type"] = "application/json";
-    }
-  }
-
-  const raw = await req.loadString();
-  let result = {};
-  try {
-    result = raw ? JSON.parse(raw) : {};
-  } catch (_) {
-    result = { rawResponse: raw };
-  }
-
-  const status = req.response ? req.response.statusCode : 0;
-  if (status >= 400) {
-    throw new Error(
-      result?.error?.message || result?.error?.status ||
-      `HTTP ${status}: ${String(raw).slice(0, 180)}`
-    );
-  }
-
-  return result;
-}
-
-// ==========================================
-// GOOGLE LOGIN RÜCKKEHR
-// ==========================================
 
 async function acceptLoginCallback() {
-  const params = args.queryParameters || {};
-  const hasCallback = Boolean(params.state || params.googleIdToken);
+  const p = args.queryParameters || {};
+  if (p.callback !== "1") return false;
 
-  if (!hasCallback) return false;
-
-  const expected = Keychain.contains(STATE_KEY)
-    ? Keychain.get(STATE_KEY)
-    : "";
-
-  if (!params.googleIdToken || !params.state || !expected || params.state !== expected) {
-    throw new Error(
-      "Die Rückgabe von Google ist unvollständig oder ungültig. Bitte starte die Anmeldung erneut in Scriptable."
-    );
+  const expectedState = Keychain.contains(STATE_KEY) ? Keychain.get(STATE_KEY) : "";
+  if (!p.state || !expectedState || p.state !== expectedState) {
+    throw new Error("LOGIN_STATE_UNGUELTIG");
+  }
+  if (!p.refreshToken) {
+    throw new Error("MISSING_REFRESH_TOKEN");
   }
 
-  // Das kurzlebige Google-ID-Token wird erst in Scriptable gegen
-  // ein Firebase-Refresh-Token getauscht. Das Refresh-Token landet
-  // dadurch nicht in der Browser-URL.
-  const data = await request(
-    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${API_KEY}`,
-    "POST",
-    JSON.stringify({
-      postBody: `id_token=${encodeURIComponent(params.googleIdToken)}&providerId=google.com`,
-      requestUri: PACKWERK_URL,
-      returnSecureToken: true
-    })
-  );
-
-  if (!data.refreshToken) {
-    throw new Error(data.error?.message || "Firebase konnte die Google-Anmeldung nicht abschließen.");
-  }
-
-  Keychain.set(REFRESH_KEY, data.refreshToken);
+  Keychain.set(REFRESH_KEY, p.refreshToken);
   Keychain.remove(STATE_KEY);
   return true;
 }
 
-// ==========================================
-// GOOGLE ANMELDUNG STARTEN
-// ==========================================
-
 async function startGoogleLogin() {
-  // Die Anmeldung muss in der Scriptable-App laufen, nicht in der Widget-Erweiterung.
-  if (config.runsInWidget) {
-    return null;
-  }
-
+  if (config.runsInWidget) throw new Error("Bitte Packwerk-Widget zuerst direkt in Scriptable öffnen.");
   const state = randomState();
   Keychain.set(STATE_KEY, state);
-
-  const loginUrl = makeLoginUrl(state);
-  Safari.open(loginUrl);
-
-  // Kein Widget-Popup mehr anzeigen: Das hatte den Ablauf unnötig überlagert.
-  return null;
+  const url = LOGIN_URL + "?state=" + encodeURIComponent(state) + "&scriptName=" + encodeURIComponent(SCRIPT_NAME);
+  Safari.open(url);
 }
 
-// ==========================================
-// FIREBASE TOKEN ERNEUERN
-// ==========================================
-
-async function getToken() {
+async function getIdToken() {
   if (!Keychain.contains(REFRESH_KEY)) {
     await startGoogleLogin();
     return null;
   }
 
-  const refresh = Keychain.get(REFRESH_KEY);
-  const data = await request(
-    `https://securetoken.googleapis.com/v1/token?key=${API_KEY}`,
-    "POST",
-    `grant_type=refresh_token&refresh_token=${encodeURIComponent(refresh)}`,
-    { "Content-Type": "application/x-www-form-urlencoded" }
-  );
+  const refreshToken = Keychain.get(REFRESH_KEY);
+  const req = new Request("https://securetoken.googleapis.com/v1/token?key=" + API_KEY);
+  req.method = "POST";
+  req.headers = { "Content-Type": "application/x-www-form-urlencoded" };
+  req.body = "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refreshToken);
 
-  if (!data.id_token) {
-    throw new Error(
-      data.error?.message || "Firebase-Sitzung konnte nicht erneuert werden."
-    );
+  const result = await req.loadJSON();
+  if (!result.id_token) {
+    if (result.error) throw new Error(result.error.message || "TOKEN_REFRESH_FEHLGESCHLAGEN");
+    throw new Error("MISSING_ID_TOKEN");
   }
-
-  Keychain.set(REFRESH_KEY, data.refresh_token || refresh);
-  return data.id_token;
+  if (result.refresh_token) Keychain.set(REFRESH_KEY, result.refresh_token);
+  return result.id_token;
 }
 
-// ==========================================
-// FIRESTORE DATEN AUSLESEN
-// ==========================================
+async function getUserId(idToken) {
+  const req = new Request("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + API_KEY);
+  req.method = "POST";
+  req.headers = { "Content-Type": "application/json" };
+  req.body = JSON.stringify({ idToken });
+  const data = await req.loadJSON();
+  if (!data.users || !data.users.length) throw new Error("BENUTZER_NICHT_GEFUNDEN");
+  return data.users[0].localId;
+}
 
-function value(v) {
-  if (!v) return null;
-  if (v.stringValue !== undefined) return v.stringValue;
-  if (v.booleanValue !== undefined) return v.booleanValue;
-  if (v.integerValue !== undefined) return Number(v.integerValue);
-  if (v.doubleValue !== undefined) return Number(v.doubleValue);
-  if (v.timestampValue !== undefined) return v.timestampValue;
-  if (v.arrayValue) return (v.arrayValue.values || []).map(value);
-  if (v.mapValue) {
-    return Object.fromEntries(
-      Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, value(x)])
-    );
-  }
+function fieldValue(field) {
+  if (!field) return null;
+  if (field.stringValue !== undefined) return field.stringValue;
+  if (field.booleanValue !== undefined) return field.booleanValue;
+  if (field.integerValue !== undefined) return Number(field.integerValue);
+  if (field.doubleValue !== undefined) return Number(field.doubleValue);
   return null;
 }
 
-// ==========================================
-// PACKLISTEN LADEN
-// ==========================================
-
-async function loadLists(token) {
-  const userInfo = await request(
-    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${API_KEY}`,
-    "POST",
-    JSON.stringify({ idToken: token })
-  );
-
-  const userId = userInfo.users?.[0]?.localId;
-  if (!userId) {
-    throw new Error("Firebase-Nutzer wurde nicht gefunden.");
-  }
-
-  const url =
-    `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
-    `/databases/(default)/documents/users/${userId}/lists?pageSize=100`;
-
-  const result = await request(url, "GET", null, {
-    Authorization: `Bearer ${token}`
-  });
-
-  return (result.documents || []).map(doc => {
-    const fields = Object.fromEntries(
-      Object.entries(doc.fields || {}).map(([k, v]) => [k, value(v)])
-    );
-
+function decodeList(doc) {
+  const f = doc.fields || {};
+  const title = fieldValue(f.title) || fieldValue(f.name) || "Packliste";
+  const values = (f.items && f.items.arrayValue && f.items.arrayValue.values) || [];
+  const items = values.map(v => {
+    const x = v.mapValue ? v.mapValue.fields || {} : {};
     return {
-      title: fields.title || "Ohne Titel",
-      items: Array.isArray(fields.items) ? fields.items : [],
-      trip: fields.trip || {},
-      created: fields.createdAt || fields.created || 0
+      title: fieldValue(x.t) || fieldValue(x.title) || "Eintrag",
+      done: fieldValue(x.done) === true
     };
-  }).sort((a, b) => {
-    const aDate = Date.parse(a.created) || Number(a.created) || 0;
-    const bDate = Date.parse(b.created) || Number(b.created) || 0;
-    return bDate - aDate;
   });
+  return { title, items };
 }
 
-// ==========================================
-// BASIS DESIGN
-// ==========================================
-
-function basicWidget(title, subtitle) {
-  const w = new ListWidget();
-  w.backgroundColor = new Color("#F3F1E9");
-  w.setPadding(18, 18, 18, 18);
-  w.url = SCRIPT_RUN_URL;
-  w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
-
-  const brand = w.addText("PACKWERK");
-  brand.font = Font.boldSystemFont(10);
-  brand.textColor = new Color("#55745B");
-
-  w.addSpacer(12);
-  const heading = w.addText(title);
-  heading.font = Font.semiboldSystemFont(19);
-  heading.textColor = new Color("#20251F");
-
-  if (subtitle) {
-    w.addSpacer(7);
-    const detail = w.addText(subtitle);
-    detail.font = Font.systemFont(12);
-    detail.textColor = new Color("#77776F");
-    detail.lineLimit = 4;
-  }
-
-  return w;
+async function loadLists(idToken, userId) {
+  const url = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/users/" + encodeURIComponent(userId) + "/lists?pageSize=100";
+  const req = new Request(url);
+  req.headers = { "Authorization": "Bearer " + idToken };
+  const data = await req.loadJSON();
+  if (data.error) throw new Error(data.error.message || "FIRESTORE_FEHLER");
+  return (data.documents || []).map(decodeList);
 }
-
-// ==========================================
-// DASHBOARD WIDGET
-// ==========================================
 
 function makeWidget(list) {
+  const w = new ListWidget();
+  w.backgroundColor = new Color("#101820");
+  w.setPadding(14, 16, 14, 16);
+
+  const heading = w.addText("PACKWERK");
+  heading.font = Font.boldSystemFont(12);
+  heading.textColor = new Color("#9BAAB5");
+  w.addSpacer(6);
+
   if (!list) {
-    return basicWidget(
-      "Deine Packlisten",
-      "In deinem Packwerk-Konto wurden noch keine Packlisten gefunden."
-    );
+    const empty = w.addText("Noch keine Packliste gefunden.");
+    empty.font = Font.systemFont(13);
+    empty.textColor = Color.white();
+    w.url = PACKWERK_URL;
+    return w;
   }
 
-  const w = basicWidget(list.title, "");
-  const items = Array.isArray(list.items) ? list.items : [];
-  const done = items.filter(item => item && item.done === true).length;
-  const total = items.length;
-  const percent = total ? Math.round(done / total * 100) : 0;
+  const title = w.addText(list.title);
+  title.font = Font.boldSystemFont(17);
+  title.textColor = Color.white();
+  title.lineLimit = 1;
 
-  w.addSpacer(2);
-  const stats = w.addText(`${done} von ${total} erledigt`);
-  stats.font = Font.systemFont(12);
-  stats.textColor = new Color("#77776F");
+  const total = list.items.length;
+  const done = list.items.filter(x => x.done).length;
+  w.addSpacer(7);
+  const stats = w.addText(done + " von " + total + " erledigt");
+  stats.font = Font.systemFont(11);
+  stats.textColor = new Color("#B8C5CE");
 
-  w.addSpacer(9);
-  const bar = w.addStack();
-  bar.size = new Size(260, 7);
-  bar.backgroundColor = new Color("#DCDDD3");
-  bar.cornerRadius = 4;
-
-  const fill = bar.addStack();
-  fill.size = new Size(Math.max(1, 260 * percent / 100), 7);
-  fill.backgroundColor = new Color("#55745B");
+  w.addSpacer(6);
+  const progress = w.addStack();
+  progress.size = new Size(0, 7);
+  progress.backgroundColor = new Color("#34434D");
+  progress.cornerRadius = 4;
+  const fill = progress.addStack();
+  fill.backgroundColor = new Color("#72D6B2");
   fill.cornerRadius = 4;
+  fill.size = new Size(total ? Math.max(2, 220 * done / total) : 0, 7);
 
-  w.addSpacer(8);
-  const percentage = w.addText(`${percent}% FERTIG`);
-  percentage.font = Font.boldSystemFont(10);
-  percentage.textColor = new Color("#55745B");
-
-  const open = items.filter(item => item && !item.done).slice(0, 3);
-  if (open.length) {
+  const openItems = list.items.filter(x => !x.done).slice(0, 3);
+  if (openItems.length) {
     w.addSpacer(8);
-    for (const item of open) {
-      const row = w.addText("○  " + (item.t || "Gegenstand"));
-      row.font = Font.systemFont(11);
-      row.textColor = new Color("#343A33");
-      row.lineLimit = 1;
+    for (const item of openItems) {
+      const line = w.addText("• " + item.title);
+      line.font = Font.systemFont(11);
+      line.textColor = new Color("#E5EBEF");
+      line.lineLimit = 1;
     }
   }
-
-  w.addSpacer();
-  const footer = w.addText("PACKWERK  ↗");
-  footer.font = Font.boldSystemFont(9);
-  footer.textColor = new Color("#55745B");
-
+  w.url = PACKWERK_URL;
+  w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
   return w;
 }
-
-// ==========================================
-// HAUPTPROGRAMM
-// ==========================================
 
 async function main() {
   try {
     await acceptLoginCallback();
-
-    const token = await getToken();
-    if (!token) {
-      // Login wurde im Browser geöffnet; kein Fehlerwidget anzeigen.
+    const idToken = await getIdToken();
+    if (!idToken) {
+      const w = new ListWidget();
+      w.backgroundColor = new Color("#101820");
+      w.addText("PACKWERK").font = Font.boldSystemFont(16);
+      w.addSpacer(8);
+      const t = w.addText("Google-Anmeldung im Browser abschließen.");
+      t.font = Font.systemFont(12);
+      t.textColor = Color.white();
+      Script.setWidget(w);
+      if (!config.runsInWidget) await w.presentMedium();
+      Script.complete();
       return;
     }
 
-    const lists = await loadLists(token);
+    const userId = await getUserId(idToken);
+    const lists = await loadLists(idToken, userId);
     const widget = makeWidget(lists[0] || null);
     Script.setWidget(widget);
-
-    if (!config.runsInWidget) {
-      await widget.presentMedium();
-    }
+    if (!config.runsInWidget) await widget.presentMedium();
   } catch (e) {
-    const message = String(e.message || e);
-    const w = basicWidget("Verbindung fehlgeschlagen", message.slice(0, 180));
-    Script.setWidget(w);
-
-    if (!config.runsInWidget) {
-      await w.presentMedium();
-    }
+    const widget = showError(String(e.message || e));
+    Script.setWidget(widget);
+    if (!config.runsInWidget) await widget.presentMedium();
   }
+  Script.complete();
 }
 
 await main();
-Script.complete();
