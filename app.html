@@ -1213,6 +1213,45 @@ body{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 .plan-link{word-break:break-all;font-size:12px;color:var(--mute);text-align:center}
 .plan-warn{background:var(--sun-soft);border:1px solid rgba(210,63,8,.3);border-radius:14px;padding:12px 14px;font-weight:600;margin:10px 0}
 .land-card .invite-note{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(255,90,31,.18);border:1px solid rgba(255,90,31,.55);color:#fff;font-size:13px;font-weight:600}
+
+/* ===== Feinschliff: einheitliche Felder, saubere Fokus-Zustände ===== */
+:root{--field-h:46px;--field-r:14px;--field-bg:rgba(255,255,255,.94);--field-line:rgba(18,19,22,.16);--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23434852' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+:is(#add,.pw-fields,.plan-form,.plan-redeem,.admin-form,.authform,.pw-dialog,.scan-dialog) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:var(--field-h);
+  border:1.5px solid var(--field-line);border-radius:var(--field-r);background-color:var(--field-bg);color:var(--ink);
+  padding:0 14px;font-size:16px;line-height:1.25;text-transform:none;letter-spacing:0;transition:border-color .18s,box-shadow .18s}
+:is(#add,.pw-fields,.plan-form,.plan-redeem,.admin-form,.authform,.pw-dialog,.scan-dialog) textarea{padding:12px 14px;min-height:96px;resize:vertical;line-height:1.45}
+:is(#add,.pw-fields,.plan-form,.plan-redeem,.admin-form,.authform,.pw-dialog,.scan-dialog) select{
+  appearance:none;-webkit-appearance:none;padding-right:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background-image:var(--chev);background-repeat:no-repeat;background-position:right 15px center;background-size:12px 8px}
+:is(#add,.pw-fields,.plan-form,.plan-redeem,.admin-form,.authform,.pw-dialog,.scan-dialog) input::placeholder{color:var(--mute);opacity:.9}
+:is(#add,.pw-fields,.plan-form,.plan-redeem,.admin-form,.authform,.pw-dialog,.scan-dialog) :is(input,select,textarea):focus-visible{outline:0;border-color:var(--sun);box-shadow:0 0 0 4px var(--sun-soft)}
+:is(.pw-fields,.plan-form) label{min-width:0}
+.pw-fields label,.plan-form label{gap:6px}
+.plan-redeem{flex-wrap:wrap}
+.plan-redeem input{flex:1 1 190px;letter-spacing:.06em!important;text-transform:uppercase!important}
+.plan-redeem button,.admin-form button,.pw-fields .pri,.plan-form .pri,.plan-form .plan-btn{min-height:var(--field-h);flex:none}
+.admin-form input{flex:1 1 200px}
+.pw-invrow{flex-wrap:wrap}.pw-invrow span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+#add{align-items:center}
+#add input[name=t]{flex:2 1 240px}
+#add select{flex:1 1 170px}
+#add .pri{flex:none;min-height:var(--field-h);display:inline-flex;align-items:center;gap:6px}
+@media(max-width:820px){
+  #add{gap:6px!important}
+  #add input[name=t],#add select{min-height:42px!important;height:42px!important;font-size:16px!important;border-radius:12px!important;padding-top:0!important;padding-bottom:0!important}
+  #add input[name=t]{padding-left:12px!important;padding-right:12px!important;flex:1 1 0!important}
+  #add select{padding-right:34px!important;padding-left:12px!important;background-color:var(--field-bg)!important;flex:1 1 44%!important}
+  #add .pri{min-height:42px!important;height:42px!important;width:42px!important}
+}
+/* Werkzeug-Leiste in der Liste */
+.act-more{flex-basis:100%;width:100%}
+.act-more>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;border:1px dashed var(--field-line);font-size:12.5px;font-weight:700;color:var(--ink-soft);user-select:none}
+.act-more>summary::-webkit-details-marker{display:none}
+.act-more>summary::after{content:"+";font-size:15px;line-height:1}
+.act-more[open]>summary{border-style:solid;border-color:var(--sun);color:var(--sun)}
+.act-more[open]>summary::after{content:"\2013"}
+.act-more>.act{margin-top:10px}
 </style></head>
 <body>
 <section id="land" hidden>
@@ -2928,7 +2967,7 @@ function renderMain(){
       </section><div></div>
     </div>
     <div class="sheet" style="margin-top:20px"><div class="in">${flightBanner}${bagBar}<div class="tools"><div class="seg">${[['manual','Eigene'],['az','A–Z'],['open','Offenes zuerst'],['cat','Kategorie'],['bag','Gepäck']].map(([k,v])=>`<button class="${sort===k?'on':''}" data-a="sort" data-k="${k}">${v}</button>`).join('')}</div>
-    <div class="act"><button data-pw="bags-edit">Gepäck / Würfel</button><button data-pw="trip-edit">Reise & Notfall</button><button data-a="flight-toggle">${flightMode?'Flugmodus aus':'Flugmodus'}</button><button data-pw="voice">Sprache</button>${own?'<button data-a="share">Link teilen</button>':''}<button data-a="zip1">ZIP</button><button data-a="print">Drucken</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="outfit">Outfits</button><button data-pw="quantities">Mengen</button><button data-pw="duplicates">Duplikate</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button><button data-a="reset">Zurücksetzen</button>${own?'<button data-a="del">Löschen</button>':''}</div></div>
+    <div class="act"><button data-pw="bags-edit">Gepäck / Würfel</button><button data-pw="trip-edit">Reise & Notfall</button>${own?'<button data-a="share">Link teilen</button>':''}<button data-a="print">Drucken</button><button data-a="reset">Zurücksetzen</button></div><details class="act-more"><summary>Mehr Werkzeuge</summary><div class="act"><button data-a="flight-toggle">${flightMode?'Flugmodus aus':'Flugmodus'}</button><button data-pw="voice">Sprache</button><button data-a="zip1">ZIP</button><button data-pw="weather">Wetter</button><button data-pw="check">KI-Prüfung</button><button data-pw="outfit">Outfits</button><button data-pw="quantities">Mengen</button><button data-pw="duplicates">Duplikate</button><button data-pw="categorize">KI-Kategorien</button><button data-pw="inventory-add">Inventar</button><button data-pw="calendar">Kalender</button><button data-pw="qr">QR-Code</button>${own?'<button data-a="del">Löschen</button>':''}</div></details></div>
     <form id="add"><button type="button" class="lb" data-nav="lists" aria-label="Alle Listen">${ICON}</button><input name="t" placeholder="Was kommt mit?" required autocomplete="off" enterkeyhint="done"><select name="c" aria-label="Kategorie auswählen"><option value="">Kategorie (optional)</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>${bags.length?`<select name="b" aria-label="Gepäckstück auswählen"><option value="">Gepäckstück (optional)</option>${bags.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('')}</select>`:''}<button class="pri" aria-label="Hinzufügen"><b>+</b><span>Hinzufügen</span></button></form>${body}</div></div>
   </div>`;
   requestAnimationFrame(()=>{$('.bar b').style.width=p+'%';prev[l.id]=p});
@@ -2978,13 +3017,14 @@ function render(){
 }
 
 function deleteList(target){
-  if(!target||!confirm(`„${target.title}“ wirklich löschen?`))return;
+  if(!target||!confirm(`„${target.title}“ wirklich löschen?${(!fb||!user||planExempt()||target.ext)?'':' Der Platz im Listen-Limit wird dabei nicht wieder frei.'}`))return;
+  listMark();
   lists=lists.filter(x=>x.id!==target.id);
   if(cur===target.id)cur=null;
   clearTimeout(tm[target.id]);
   if(fb&&user)fb.deleteDoc(fb.doc(fb.db,'users',user.uid,'lists',target.id));
   else localStorage.setItem('packwerk',JSON.stringify(lists));
-  render();
+  pwClose();render();
 }
 
 document.addEventListener('click',e=>{
@@ -3026,7 +3066,7 @@ document.addEventListener('click',e=>{
   if(a==='in')return fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider()).catch(authErr);
   if(a==='out')return fb.signOut(fb.auth);
   if(a==='sel'){cur=b.dataset.id;bagFilter='all';scrollTo(0,0);return render()}
-  if(a==='new'){if(!listGuard())return;const n={id:uid(),title:'Neue Liste',created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};lists.push(n);cur=n.id;save(n);awardXP(15,'Neue Liste');render();$('.title')?.select();return}
+  if(a==='new'){if(!listGuard())return;const n={id:uid(),title:'Neue Liste',created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};lists.push(n);listMark(1);cur=n.id;save(n);awardXP(15,'Neue Liste');render();$('.title')?.select();return}
   if(a==='sort'){sort=b.dataset.k;return renderMain()}
   if(a==='print')return print();
   if(a==='imp')return $('#imp').click();
@@ -3082,7 +3122,7 @@ document.addEventListener('submit',e=>{
       const detected=aiByText.get(normalizeItem(item.t))||'';
       item.c=categories.find(c=>String(c).toLocaleLowerCase('de-DE')===String(detected).toLocaleLowerCase('de-DE'))||'';
     });
-    const n={id:uid(),title,created:Date.now(),ownerId:user?.uid||'local',shared:false,items:parsed.items};lists.push(n);cur=n.id;save(n);awardXP(25,'Liste gescannt');scanAIItems=[];$('#scan-modal').hidden=true;render();toast(`${parsed.items.length} Einträge übernommen.`);return;
+    const n={id:uid(),title,created:Date.now(),ownerId:user?.uid||'local',shared:false,items:parsed.items};lists.push(n);listMark(1);cur=n.id;save(n);awardXP(25,'Liste gescannt');scanAIItems=[];$('#scan-modal').hidden=true;render();toast(`${parsed.items.length} Einträge übernommen.`);return;
   }
   if(e.target.id!=='add')return;e.preventDefault();
   const l=L(),f=new FormData(e.target),t=f.get('t').trim();if(!t)return;
@@ -3219,7 +3259,7 @@ $('#imp').onchange=async e=>{
     }
     const ok=got.filter(l=>l.items.length);
     if(!ok.length)return toast('Keine Listen erkannt.');
-    const slots=listSlots(),take=slots===Infinity?ok:ok.slice(0,slots);if(!take.length)return planLimitModal('lists');take.forEach(l=>{const n={id:uid(),title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],created:Date.now()+lists.length,ownerId:user?.uid||'local',shared:false,items:l.items};lists.push(n);save(n);cur=n.id});
+    const slots=listSlots(),take=slots===Infinity?ok:ok.slice(0,slots);if(!take.length)return planLimitModal('lists');take.forEach(l=>{const n={id:uid(),title:l.title,trip:l.trip||null,bags:l.bags||[],emergencyContacts:l.emergencyContacts||[],created:Date.now()+lists.length,ownerId:user?.uid||'local',shared:false,items:l.items};lists.push(n);listMark(1);save(n);cur=n.id});
     render();if(take.length<ok.length)toast(`${take.length} von ${ok.length} Listen importiert. Das Listen-Limit ist erreicht.`);else toast(ok.length===1?'1 Liste importiert':ok.length+' Listen importiert');
   }catch(err){toast('Import fehlgeschlagen: '+err.message)}
 };
@@ -3490,7 +3530,7 @@ async function pwGenerator(){
         if(!Array.isArray(data.items)||!data.items.length)throw new Error('Keine Einträge geliefert.');
         const title=String(data.title||`${purpose} – ${place||'Packliste'}`).slice(0,80);
         const n={id:uid(),title,trip:{destination:place,days,startDate:date,endDate:''},created:Date.now(),ownerId:user?.uid||'local',shared:false,items:[]};
-        if(listSlots()<1)throw new Error('Listen-Limit erreicht. Lösche eine Liste oder löse im Profil einen Code ein.');lists.push(n);const result=pwAddToList(data.items,n);cur=n.id;awardXP(30,'KI-Packliste erstellt');pwClose();render();toast(`${result.added} Gegenstände erstellt.`);
+        if(listSlots()<1)throw new Error('Listen-Limit erreicht. Löse im Profil einen Code ein.');lists.push(n);listMark(1);const result=pwAddToList(data.items,n);cur=n.id;awardXP(30,'KI-Packliste erstellt');pwClose();render();toast(`${result.added} Gegenstände erstellt.`);
       }catch(err){status.textContent='Fehler: '+err.message}finally{pwPrimary.disabled=false}
     });
 }
@@ -3591,7 +3631,7 @@ window.addEventListener('offline',()=>{if(fb&&user)setSync('off');toast('Offline
 /* ===== PACKWERK: KONTINGENTE & FREIGABEN ===== */
 const PLAN_DEFAULTS={freeLists:5,freeAI:10},UNL=-1;
 const PLAN_AI_PW=new Set(['generator','outfit','advisor','quantities','forgotten','check','duplicates']);
-let planLimits={...PLAN_DEFAULTS},planEnt=null,planUsage={key:'',ai:0},planLastQR=null;
+let planLimits={...PLAN_DEFAULTS},planEnt=null,planUsage={key:'',ai:0},planMade=0,planLastQR=null;
 let planTest=(()=>{try{return sessionStorage.getItem('pw_plan_test')==='1'}catch{return false}})();
 const planExempt=()=>isAdmin&&!planTest;
 class PlanLimitError extends Error{constructor(kind,msg){super(msg);this.planLimit=kind}}
@@ -3621,18 +3661,20 @@ function planLimit(kind){
 }
 const listLimit=()=>planLimit('lists'),aiLimit=()=>planLimit('ai');
 const ownListCount=()=>lists.filter(l=>!l.ext).length;
-const listSlots=()=>{const m=listLimit();return m===Infinity?Infinity:Math.max(0,m-ownListCount())};
+const listsUsed=()=>Math.max(ownListCount(),planMade);
+const listSlots=()=>{const m=listLimit();return m===Infinity?Infinity:Math.max(0,m-listsUsed())};
 function aiRemaining(){planSyncMonth();const m=aiLimit();return m===Infinity?Infinity:Math.max(0,m-planUsage.ai)}
 
 /* ---------- Laden beim Login ---------- */
 async function planLoad(u){
-  planEnt=null;planLimits={...PLAN_DEFAULTS};planUsage={key:planMonthKey(),ai:0};
+  planEnt=null;planLimits={...PLAN_DEFAULTS};planUsage={key:planMonthKey(),ai:0};planMade=0;
   if(!fb||!u)return;
   const key=planUsage.key;
-  const [lim,ent,use]=await Promise.allSettled([
+  const [lim,ent,use,made]=await Promise.allSettled([
     fb.getDoc(fb.doc(fb.db,'settings','limits')),
     fb.getDoc(fb.doc(fb.db,'entitlements',u.uid)),
-    fb.getDoc(fb.doc(fb.db,'usage',u.uid+'_'+key))
+    fb.getDoc(fb.doc(fb.db,'usage',u.uid+'_'+key)),
+    fb.getDoc(fb.doc(fb.db,'usage',u.uid+'_lists'))
   ]);
   if(lim.status==='fulfilled'&&lim.value.exists()){
     const d=lim.value.data(),a=planNum(d.freeLists),b=planNum(d.freeAI);
@@ -3643,6 +3685,9 @@ async function planLoad(u){
   const remote=use.status==='fulfilled'&&use.value.exists()?(planNum(use.value.data().ai)||0):0;
   let local=0;try{local=Number(localStorage.getItem('pw_ai_'+u.uid+'_'+key))||0}catch{}
   planUsage.ai=Math.max(remote,local);
+  const madeRemote=made.status==='fulfilled'&&made.value.exists()?(planNum(made.value.data().lists)||0):0;
+  let madeLocal=0;try{madeLocal=Number(localStorage.getItem('pw_made_'+u.uid))||0}catch{}
+  planMade=Math.max(madeRemote,madeLocal);
 }
 
 /* ---------- KI zählen und sperren ---------- */
@@ -3660,6 +3705,23 @@ async function aiCount(){
       const s=await tx.get(ref),n=(s.exists()?(planNum(s.data().ai)||0):0)+1;
       tx.set(ref,{uid:uidNow,ai:n,updated:Date.now()});
       planUsage.ai=Math.max(planUsage.ai,n);
+    });
+  }catch{}
+  refreshPlanViews();
+}
+/* Listen-Limit: zählt alle je angelegten Listen. Löschen oder Umbenennen gibt keinen Platz zurück. */
+async function listMark(add){
+  if(!fb||!user||planExempt())return;
+  const next=Math.max(planMade+(add||0),ownListCount());
+  if(next<=planMade)return;
+  planMade=next;
+  const u=user.uid,ref=fb.doc(fb.db,'usage',u+'_lists');
+  try{localStorage.setItem('pw_made_'+u,String(next))}catch{}
+  try{
+    await fb.runTransaction(fb.db,async tx=>{
+      const s=await tx.get(ref),old=s.exists()?(planNum(s.data().lists)||0):0,n=Math.max(old,next);
+      tx.set(ref,{uid:u,lists:n,updated:Date.now()});
+      planMade=Math.max(planMade,n);
     });
   }catch{}
   refreshPlanViews();
@@ -3686,9 +3748,9 @@ const planBar=(label,used,max)=>{
 function planInner(v){
   if(!fb||!user)return '';
   planSyncMonth();
-  if(v==='lists'){if(planExempt())return '';return `<b>${ownListCount()}</b> von ${planFmt(listLimit())} Packlisten genutzt`}
+  if(v==='lists'){if(planExempt())return '';return `<b>${listsUsed()}</b> von ${planFmt(listLimit())} Packlisten angelegt`}
   if(v==='ai'){if(planExempt())return '';const m=aiLimit();return m===Infinity?'KI: unbegrenzt verfügbar':`<b>${aiRemaining()}</b> von ${m} KI-Anfragen in diesem Monat übrig`}
-  if(v==='box')return planBar('Packlisten',ownListCount(),listLimit())+planBar('KI-Anfragen in diesem Monat',planUsage.ai,aiLimit())+(isAdmin?`<p class="pw-muted">${planTest?'Testmodus aktiv: Du siehst die App wie ein normaler Nutzer (Standard-Limits, der KI-Zähler läuft mit).':'Als Admin hast du keine Limits.'}</p><button type="button" class="pw-pill ${planTest?'on':''}" data-pl="test-toggle">${planTest?'Testmodus beenden':'Als normaler Nutzer testen'}</button>`:'<p class="pw-muted">Das KI-Kontingent setzt sich zum Monatsanfang zurück.</p>');
+  if(v==='box')return planBar('Packlisten',listsUsed(),listLimit())+planBar('KI-Anfragen in diesem Monat',planUsage.ai,aiLimit())+(isAdmin?`<p class="pw-muted">${planTest?'Testmodus aktiv: Du siehst die App wie ein normaler Nutzer (Standard-Limits, der KI-Zähler läuft mit).':'Als Admin hast du keine Limits.'}</p><button type="button" class="pw-pill ${planTest?'on':''}" data-pl="test-toggle">${planTest?'Testmodus beenden':'Als normaler Nutzer testen'}</button>`:'<p class="pw-muted">Das KI-Kontingent setzt sich zum Monatsanfang zurück.</p>');
   return '';
 }
 const planLine=v=>`<p class="plan-line plan-live" data-v="${v}">${planInner(v)}</p>`;
@@ -3696,8 +3758,8 @@ function refreshPlanViews(){try{document.querySelectorAll('.plan-live').forEach(
 const planRedeemForm=()=>`<form id="redeem-form" class="plan-redeem"><input name="code" placeholder="Freischalt-Code" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button type="submit">Einlösen</button></form>`;
 function planLimitModal(kind){
   const isL=kind==='lists';
-  const msg=isL?`Du nutzt ${ownListCount()} von ${planFmt(listLimit())} Packlisten.`:`Dein KI-Kontingent für diesen Monat ist aufgebraucht (${planUsage.ai} von ${planFmt(aiLimit())}).`;
-  const hint=isL?'Lösche eine nicht mehr benötigte Liste oder schalte mit einem Freischalt-Code mehr Platz frei.':'Es setzt sich zum Monatsanfang zurück. Mit einem Freischalt-Code bekommst du sofort mehr.';
+  const msg=isL?`Du hast ${listsUsed()} von ${planFmt(listLimit())} Packlisten angelegt.`:`Dein KI-Kontingent für diesen Monat ist aufgebraucht (${planUsage.ai} von ${planFmt(aiLimit())}).`;
+  const hint=isL?'Das Limit zählt alle Listen, die du angelegt hast, auch gelöschte oder umbenannte. Mit einem Freischalt-Code bekommst du mehr Platz.':'Es setzt sich zum Monatsanfang zurück. Mit einem Freischalt-Code bekommst du sofort mehr.';
   pwOpen(isL?'Listen-Limit erreicht':'KI-Kontingent aufgebraucht',`<p><b>${esc(msg)}</b></p><p class="pw-muted">${hint}</p>${planRedeemForm()}<p class="pw-muted">Keinen Code? Frag den Admin über die <a href="kontakt.html" target="_blank" rel="noopener">Kontaktseite</a>.</p>`);
 }
 

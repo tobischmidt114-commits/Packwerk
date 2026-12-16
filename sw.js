@@ -1,4 +1,4 @@
-const CACHE='packwerk-shell-v13-plan';
+const CACHE='packwerk-shell-v15-limit';
 const CORE=[
   './',
   './index.html',

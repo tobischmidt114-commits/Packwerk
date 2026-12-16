@@ -1,0 +1,4 @@
+Dateien, die nicht in dieser ZIP-Datei enthalten sind, weil sie nicht gefunden wurden:
+- outputs/FIRESTORE-REGELN-KOMPLETT.txt
+
+Um eine Datei aus dieser Liste zu erhalten, bitte Claude im ursprünglichen Chat, sie erneut zu erstellen.
