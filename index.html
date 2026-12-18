@@ -6,9 +6,7 @@
 <meta name="theme-color" content="#FF5A1F">
 <title>Packwerk – Packlisten mit KI, für alle die mitreisen</title>
 <meta name="description" content="Packwerk: Packlisten mit KI-Planung, Gepäckstücken, Inventar und geteilten Listen für alle Mitreisenden.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <script>document.documentElement.className='js'</script>
 <style>
 :root{--o:#FF5A1F;--b:#2F4BFF;--p:#FF3D9A;--l:#C6FF3D;--c:#F2E8D5;--k:#101010;--w:#fff;--ease:cubic-bezier(.16,1,.3,1);--disp:'Anton','Impact','Arial Narrow',sans-serif;--body:'Bricolage Grotesque',system-ui,-apple-system,sans-serif;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
@@ -427,16 +425,19 @@ footer a{text-decoration:none;min-height:44px;display:inline-flex;align-items:ce
   }
 }
 
+.skip{position:absolute;left:12px;top:-70px;z-index:300;background:#fff;color:#101010;padding:14px 20px;border-radius:999px;font:700 16px/1 var(--body);text-decoration:none;box-shadow:0 8px 24px #0003}.skip:focus{top:calc(env(safe-area-inset-top,0px) + 12px)}
+#main:focus{outline:0}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
 <div id="bar" aria-hidden="true"></div>
 <nav class="nav" aria-label="Hauptnavigation"><div>
   <a class="logo" href="#hero">packwerk<i>.</i></a>
   <ul><li><a href="#funktionen">Funktionen</a></li><li><a href="#ablauf">So geht’s</a></li><li><a href="#ki">KI</a></li><li><a href="#fragen">Fragen</a></li></ul>
   <a class="btn" href="app.html">App öffnen</a>
 </div></nav>
-<main>
+<main id="main" tabindex="-1">
 <div class="pinwrap" style="--h:200svh"><section class="pane hero" id="hero" aria-label="Packwerk">
   <div class="scene" id="sA"><h1 class="giant"></h1></div>
   <div class="scene" id="sB" aria-hidden="true"><div class="giant"></div></div>
@@ -481,7 +482,7 @@ footer a{text-decoration:none;min-height:44px;display:inline-flex;align-items:ce
   <p>Dein Inventar weiß, was du schon hast: Zelt, Powerbank, Adapter. Einmal anlegen, für jede Reise nutzen.</p>
 </div></section></div>
 <section class="sec soc"><div class="wrap">
-  <div class="head"><h2 class="d t rv">Gut gepackt.<br>Gut drauf.</h2><p class="rv">Beispielstimmen, fiktive Personen</p></div>
+  <div class="head"><h2 class="d t rv">Gut gepackt.<br>Gut drauf.</h2><p class="rv">Erfundene Beispielstimmen, keine echten Nutzerbewertungen</p></div>
   <div class="quotes">
     <article class="q rv"><span class="m" aria-hidden="true">“</span><blockquote>Reisepass, Ladekabel, fertig. Ich suche nicht mehr in drei verschiedenen Notizen.</blockquote><p>Mara, Städtetrips</p></article>
     <article class="q rv" style="--d:1"><span class="m" aria-hidden="true">“</span><blockquote>Endlich steht fest, wer den Kocher mitnimmt. Und wer den Kaffee.</blockquote><p>Ben, Camping</p></article>
@@ -495,7 +496,7 @@ footer a{text-decoration:none;min-height:44px;display:inline-flex;align-items:ce
     <details name="f"><summary>Ist Packwerk kostenlos?</summary><p>Die Konditionen stehen in der App. Du kannst sie ausprobieren, bevor du dich entscheidest.</p></details>
     <details name="f"><summary>Kann ich meine Liste offline nutzen?</summary><p>Ja, deine Listen bleiben auf dem Gerät gespeichert und sind auch ohne Netz da.</p></details>
     <details name="f"><summary>Wie teile ich eine Liste?</summary><p>Lade deine Mitreisenden per Link ein. Dann seht ihr alle, was schon gepackt ist und was fehlt.</p></details>
-    <details name="f"><summary>Was passiert mit meinen Daten?</summary><p>Die verbindlichen Angaben stehen in der Datenschutzerklärung der App.</p></details>
+    <details name="f"><summary>Was passiert mit meinen Daten?</summary><p>Alle Angaben dazu stehen in der <a href="datenschutz.html" style="text-decoration:underline">Datenschutzerklärung</a>. Packwerk setzt keine Analyse- oder Werbedienste ein.</p></details>
     <details name="f"><summary>Kann ich mehrere Gepäckstücke anlegen?</summary><p>Ja. Koffer, Rucksack und Handgepäck, jedes Teil lässt sich dem passenden Gepäckstück zuordnen.</p></details>
   </div></div></section>
 <section class="sec fin" id="los"><div class="wrap"><h2 class="d t rv">Bis zur Tür.</h2><p class="rv" style="--d:1">Liste fertig. Koffer zu. Alle wissen Bescheid.</p><a class="btn rv" style="--d:2" href="app.html">App öffnen</a></div></section>

@@ -1,0 +1,6 @@
+/* Schriftarten lokal ausliefern (kein Abruf bei Google).
+   Die beiden Dateien liegen im Ordner "fonts" neben dieser Datei. */
+@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;
+  src:local('Anton'),local('Anton Regular'),url(fonts/anton.woff2) format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:200 800;font-stretch:75% 100%;font-display:swap;
+  src:local('Bricolage Grotesque'),url(fonts/bricolage-grotesque.woff2) format('woff2')}
